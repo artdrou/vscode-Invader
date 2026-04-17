@@ -1,0 +1,95 @@
+{
+  "name": "vscode-invader",
+  "displayName": "vscode-Invader",
+  "description": "Space Invader mosaics hidden in your codebase. Find them. Collect them.",
+  "version": "0.1.0",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Other"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "invaderHunter.openCollection",
+        "title": "Invader Hunter: Open Collection"
+      },
+      {
+        "command": "invaderHunter.resetFile",
+        "title": "Invader Hunter: Reset invaders for this file"
+      },
+      {
+        "command": "invaderHunter.toggleEnabled",
+        "title": "Invader Hunter: Enable / Disable"
+      }
+    ],
+    "configuration": {
+      "title": "Invader Hunter",
+      "properties": {
+        "invaderHunter.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable or disable Invader Hunter globally."
+        },
+        "invaderHunter.spawnRate": {
+          "type": "number",
+          "default": 0.4,
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Probability that a file receives at least one invader on first open."
+        },
+        "invaderHunter.linesPerInvader": {
+          "type": "number",
+          "default": 150,
+          "description": "One invader is eligible per this many lines of code."
+        },
+        "invaderHunter.maxPerFile": {
+          "type": "number",
+          "default": 5,
+          "description": "Maximum number of invaders in a single file."
+        },
+        "invaderHunter.collectedAppearance": {
+          "type": "string",
+          "enum": ["same", "badge", "faded", "hidden"],
+          "default": "badge",
+          "description": "Visual state of an invader after it has been collected."
+        },
+        "invaderHunter.disappearAfterCollection": {
+          "type": "boolean",
+          "default": false,
+          "description": "If true, collected invaders are hidden (overrides collectedAppearance)."
+        },
+        "invaderHunter.excludePatterns": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": [
+            "**/*.json",
+            "**/*.lock",
+            "**/node_modules/**",
+            "**/.git/**",
+            "**/dist/**",
+            "**/out/**"
+          ],
+          "description": "Glob patterns for files that should never receive invaders."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "lint": "eslint src --ext ts"
+  },
+  "dependencies": {
+    "minimatch": "^9.0.0"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.85.0",
+    "@types/node": "^20.0.0",
+    "@types/minimatch": "^5.1.0",
+    "typescript": "^5.3.0",
+    "@typescript-eslint/eslint-plugin": "^6.0.0",
+    "@typescript-eslint/parser": "^6.0.0",
+    "eslint": "^8.0.0"
+  }
+}

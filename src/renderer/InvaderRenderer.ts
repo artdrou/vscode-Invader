@@ -88,18 +88,29 @@ export class InvaderRenderer {
       }
     }
 
+    const scale = invader.size ?? 1;
+    const px = sprite.width * scale;
+
+    // Rewrite SVG intrinsic dimensions — VSCode renders contentIconPath at the
+    // file's own width/height, the decoration width/height props don't override.
+    if (scale > 1) {
+      svgContent = svgContent
+        .replace(`width="${sprite.width}"`, `width="${px}"`)
+        .replace(`height="${sprite.height}"`, `height="${px}"`);
+    }
+
     const fileUri = this.getOrWriteSpriteFile(
-      `${invader.id}_${invader.collected ? config.collectedAppearance : "normal"}`,
+      `${invader.id}_${invader.collected ? config.collectedAppearance : "normal"}_${scale}x`,
       svgContent
     );
     if (!fileUri) return null;
 
     return vscode.window.createTextEditorDecorationType({
-      after: {
+      before: {
         contentIconPath: fileUri,
-        margin: "0 0 0 8px",
-        width: `${sprite.width}px`,
-        height: `${sprite.height}px`,
+        margin: `0 -${px}px 0 0`,
+        width: `${px}px`,
+        height: `${px}px`,
       },
       rangeBehavior: vscode.DecorationRangeBehavior.ClosedClosed,
     });

@@ -72,6 +72,7 @@ export class SpawnEngine {
         rarity,
         line,
         col,
+        size: pickSize(),
         collected: false,
         filename: path.basename(relativePath),
         linesInFileAtSpawn: totalLines,
@@ -105,7 +106,8 @@ export class SpawnEngine {
       if (eligible.length === 0) continue;
 
       const picked = eligible[Math.floor(Math.random() * eligible.length)];
-      const col = document.lineAt(picked).text.length;
+      const lineText = document.lineAt(picked).text;
+      const col = Math.floor(Math.random() * (lineText.length + 1));
       results.push({ line: picked, col });
     }
 
@@ -115,4 +117,12 @@ export class SpawnEngine {
   private isExcluded(relativePath: string, patterns: string[]): boolean {
     return patterns.some(pattern => minimatch(relativePath, pattern, { dot: true }));
   }
+}
+
+// Weighted size roll: 1× most common, 3× rare
+function pickSize(): 1 | 2 | 3 {
+  const r = Math.random();
+  if (r < 0.60) return 1;
+  if (r < 0.90) return 2;
+  return 3;
 }

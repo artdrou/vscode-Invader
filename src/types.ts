@@ -9,8 +9,10 @@ export interface InvaderEntry {
   rarity: SpriteDefinition["rarity"];
   /** 0-based line number in the file */
   line: number;
-  /** Character offset where the decoration starts (end of line content) */
+  /** Character offset where the decoration anchors (before that character) */
   col: number;
+  /** Display size multiplier: 1=24px, 2=48px, 3=72px */
+  size: 1 | 2 | 3;
   collected: boolean;
   collectedAt?: string;       // ISO 8601
   branch?: string;

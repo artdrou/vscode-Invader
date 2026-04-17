@@ -107,7 +107,7 @@ const SPRITES: SpriteDefinition[] = [
   },
   {
     id: "legendary_01",
-    label: "Invader #PA_47 — Paris",
+    label: "Zar-Veth the Unblinking",
     rarity: "legendary",
     width: 24,
     height: 24,
@@ -157,5 +157,16 @@ export class SpriteRegistry {
       for (let i = 0; i < weight; i++) pool.push(sprite);
     }
     return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  pickRarity(): SpriteDefinition["rarity"] {
+    const entries = Object.entries(RARITY_WEIGHTS) as [SpriteDefinition["rarity"], number][];
+    const total = entries.reduce((s, [, w]) => s + w, 0);
+    let roll = Math.random() * total;
+    for (const [rarity, weight] of entries) {
+      roll -= weight;
+      if (roll <= 0) return rarity;
+    }
+    return "common";
   }
 }

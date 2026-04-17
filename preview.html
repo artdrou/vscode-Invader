@@ -22,6 +22,14 @@
   <h1>vscode-Invader — Sprite Preview</h1>
 
   <div class="section">
+    <h2 style="color:#fff">Procedural — generated examples (3 seeds × 5 rarities)</h2>
+    <div id="proc-grid" class="grid"></div>
+  </div>
+
+  <hr style="border-color:#333; margin-bottom:48px"/>
+  <h2 style="color:#aaa; font-size:13px; text-transform:uppercase; letter-spacing:2px; margin-bottom:32px">Hand-crafted sprites</h2>
+
+  <div class="section">
     <h2 class="common">Common</h2>
     <div class="grid">
 
@@ -332,5 +340,164 @@
     </div>
   </div>
 
+<script>
+// ── Inline port of the procedural generator (mirrors the TypeScript source) ──
+
+const COLORS = [
+  { hex:"#00FF41", tier:0 }, { hex:"#FF6B35", tier:0 },
+  { hex:"#CCCCCC", tier:0 }, { hex:"#FFFF66", tier:0 },
+  { hex:"#A8FF3E", tier:1 }, { hex:"#FFB347", tier:1 },
+  { hex:"#87CEEB", tier:1 }, { hex:"#DDA0DD", tier:1 },
+  { hex:"#00FFFF", tier:2 }, { hex:"#FF69B4", tier:2 },
+  { hex:"#9370DB", tier:2 }, { hex:"#20B2AA", tier:2 },
+  { hex:"#FF00FF", tier:3 }, { hex:"#00CED1", tier:3 },
+  { hex:"#FF1493", tier:3 }, { hex:"#7B68EE", tier:3 },
+  { hex:"#FFD700", tier:4 }, { hex:"#FF4500", tier:4 },
+  { hex:"#E8E8FF", tier:4 }, { hex:"#FF6EC7", tier:4 },
+];
+
+const TIER_WEIGHTS = {
+  common:    [70,25, 5, 0, 0],
+  uncommon:  [30,50,18, 2, 0],
+  rare:      [ 5,20,55,18, 2],
+  epic:      [ 0, 5,25,55,15],
+  legendary: [ 0, 0, 5,25,70],
+};
+
+const TEMPLATES = [
+  { id:"common_a",    rarity:"common",    sections:[
+    { role:"body",   rects:[{x:8,y:2,w:2,h:2},{x:14,y:2,w:2,h:2},{x:6,y:4,w:12,h:2},{x:4,y:6,w:16,h:6},{x:6,y:12,w:4,h:2},{x:14,y:12,w:4,h:2},{x:4,y:14,w:4,h:2},{x:16,y:14,w:4,h:2}] },
+    { role:"eyes",   rects:[{x:7,y:8,w:3,h:2},{x:14,y:8,w:3,h:2}] },
+  ]},
+  { id:"common_b",    rarity:"common",    sections:[
+    { role:"body",   rects:[{x:10,y:2,w:4,h:2},{x:6,y:4,w:12,h:4},{x:4,y:8,w:16,h:4},{x:6,y:12,w:12,h:2},{x:4,y:14,w:3,h:2},{x:9,y:14,w:2,h:2},{x:13,y:14,w:2,h:2},{x:17,y:14,w:3,h:2}] },
+    { role:"eyes",   rects:[{x:8,y:6,w:2,h:2},{x:14,y:6,w:2,h:2}] },
+  ]},
+  { id:"uncommon_a",  rarity:"uncommon",  sections:[
+    { role:"body",   rects:[{x:6,y:2,w:2,h:4},{x:16,y:2,w:2,h:4},{x:4,y:6,w:16,h:2},{x:2,y:8,w:6,h:4},{x:16,y:8,w:6,h:4},{x:8,y:6,w:8,h:8},{x:6,y:14,w:12,h:2},{x:4,y:16,w:4,h:2},{x:16,y:16,w:4,h:2}] },
+    { role:"eyes",   rects:[{x:9,y:8,w:3,h:2},{x:12,y:8,w:3,h:2}] },
+    { role:"accent", rects:[{x:10,y:4,w:4,h:2}] },
+  ]},
+  { id:"uncommon_b",  rarity:"uncommon",  sections:[
+    { role:"body",   rects:[{x:8,y:2,w:2,h:2},{x:14,y:2,w:2,h:2},{x:6,y:4,w:12,h:6},{x:4,y:10,w:16,h:4},{x:6,y:14,w:2,h:2},{x:10,y:14,w:4,h:2},{x:16,y:14,w:2,h:2},{x:4,y:16,w:2,h:2},{x:8,y:16,w:2,h:2},{x:12,y:16,w:2,h:2},{x:16,y:16,w:2,h:2},{x:20,y:16,w:2,h:2}] },
+    { role:"eyes",   rects:[{x:8,y:6,w:2,h:2},{x:14,y:6,w:2,h:2}] },
+    { role:"accent", rects:[{x:10,y:4,w:4,h:2}] },
+  ]},
+  { id:"rare_a",      rarity:"rare",      sections:[
+    { role:"body",   rects:[{x:10,y:2,w:4,h:2},{x:6,y:4,w:4,h:2},{x:14,y:4,w:4,h:2},{x:2,y:6,w:6,h:6},{x:16,y:6,w:6,h:6},{x:8,y:6,w:8,h:8},{x:6,y:14,w:4,h:2},{x:14,y:14,w:4,h:2},{x:4,y:16,w:3,h:2},{x:17,y:16,w:3,h:2}] },
+    { role:"eyes",   rects:[{x:9,y:8,w:2,h:2},{x:13,y:8,w:2,h:2}] },
+    { role:"accent", rects:[{x:10,y:4,w:4,h:2},{x:10,y:12,w:4,h:2}] },
+  ]},
+  { id:"rare_b",      rarity:"rare",      sections:[
+    { role:"body",   rects:[{x:8,y:2,w:2,h:4},{x:14,y:2,w:2,h:4},{x:6,y:6,w:12,h:2},{x:4,y:8,w:16,h:2},{x:8,y:8,w:8,h:8},{x:4,y:10,w:4,h:4},{x:16,y:10,w:4,h:4},{x:6,y:16,w:4,h:2},{x:14,y:16,w:4,h:2}] },
+    { role:"eyes",   rects:[{x:9,y:10,w:2,h:2},{x:13,y:10,w:2,h:2}] },
+    { role:"accent", rects:[{x:10,y:6,w:4,h:2},{x:10,y:14,w:4,h:2}] },
+  ]},
+  { id:"epic_a",      rarity:"epic",      sections:[
+    { role:"body",   rects:[{x:4,y:2,w:2,h:4},{x:18,y:2,w:2,h:4},{x:10,y:2,w:4,h:4},{x:2,y:6,w:6,h:2},{x:16,y:6,w:6,h:2},{x:2,y:8,w:4,h:6},{x:18,y:8,w:4,h:6},{x:8,y:6,w:8,h:10},{x:4,y:10,w:4,h:4},{x:16,y:10,w:4,h:4},{x:6,y:16,w:4,h:2},{x:14,y:16,w:4,h:2},{x:4,y:18,w:3,h:2},{x:17,y:18,w:3,h:2}] },
+    { role:"eyes",   rects:[{x:9,y:8,w:3,h:2},{x:12,y:8,w:3,h:2}] },
+    { role:"accent", rects:[{x:10,y:4,w:4,h:2},{x:8,y:12,w:2,h:2},{x:14,y:12,w:2,h:2},{x:10,y:14,w:4,h:2}] },
+  ]},
+  { id:"epic_b",      rarity:"epic",      sections:[
+    { role:"body",   rects:[{x:6,y:2,w:2,h:2},{x:16,y:2,w:2,h:2},{x:10,y:2,w:4,h:2},{x:6,y:4,w:12,h:2},{x:2,y:6,w:8,h:4},{x:14,y:6,w:8,h:4},{x:8,y:4,w:8,h:10},{x:4,y:10,w:16,h:2},{x:6,y:12,w:12,h:4},{x:4,y:16,w:3,h:2},{x:9,y:16,w:6,h:2},{x:17,y:16,w:3,h:2}] },
+    { role:"eyes",   rects:[{x:9,y:6,w:2,h:2},{x:13,y:6,w:2,h:2}] },
+    { role:"accent", rects:[{x:10,y:8,w:4,h:2},{x:8,y:12,w:2,h:2},{x:14,y:12,w:2,h:2}] },
+  ]},
+  { id:"legendary_a", rarity:"legendary", sections:[
+    { role:"body",   rects:[{x:4,y:2,w:2,h:2},{x:18,y:2,w:2,h:2},{x:8,y:2,w:2,h:4},{x:14,y:2,w:2,h:4},{x:6,y:4,w:4,h:2},{x:14,y:4,w:4,h:2},{x:2,y:6,w:4,h:2},{x:18,y:6,w:4,h:2},{x:6,y:8,w:12,h:2},{x:2,y:10,w:20,h:8},{x:4,y:18,w:4,h:2},{x:16,y:18,w:4,h:2},{x:2,y:20,w:4,h:2},{x:18,y:20,w:4,h:2}] },
+    { role:"eyes",   rects:[{x:6,y:12,w:4,h:2},{x:14,y:12,w:4,h:2}] },
+    { role:"accent", rects:[{x:10,y:4,w:4,h:2},{x:10,y:10,w:4,h:2},{x:8,y:14,w:2,h:2},{x:14,y:14,w:2,h:2},{x:10,y:16,w:4,h:2}] },
+  ]},
+  { id:"legendary_b", rarity:"legendary", sections:[
+    { role:"body",   rects:[{x:2,y:2,w:4,h:4},{x:18,y:2,w:4,h:4},{x:10,y:2,w:4,h:2},{x:4,y:6,w:16,h:2},{x:2,y:8,w:6,h:8},{x:16,y:8,w:6,h:8},{x:8,y:6,w:8,h:12},{x:6,y:18,w:12,h:2},{x:4,y:20,w:4,h:2},{x:16,y:20,w:4,h:2}] },
+    { role:"eyes",   rects:[{x:9,y:8,w:2,h:2},{x:13,y:8,w:2,h:2}] },
+    { role:"accent", rects:[{x:8,y:4,w:2,h:2},{x:14,y:4,w:2,h:2},{x:10,y:10,w:4,h:2},{x:8,y:12,w:2,h:2},{x:14,y:12,w:2,h:2},{x:8,y:14,w:2,h:2},{x:14,y:14,w:2,h:2},{x:10,y:16,w:4,h:2}] },
+  ]},
+];
+
+function hashString(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h;
+}
+
+function makeRng(seed) {
+  let s = seed;
+  return () => {
+    s = (s + 0x6D2B79F5) >>> 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function pickColor(rng, rarity, exclude) {
+  const weights = TIER_WEIGHTS[rarity];
+  const total = weights.reduce((a, b) => a + b, 0);
+  let roll = rng() * total, tier = weights.length - 1;
+  for (let t = 0; t < weights.length; t++) { roll -= weights[t]; if (roll <= 0) { tier = t; break; } }
+  const pool = COLORS.filter(c => c.tier === tier && !exclude.has(c.hex));
+  const src = pool.length ? pool : COLORS.filter(c => !exclude.has(c.hex));
+  return src[Math.floor(rng() * src.length)];
+}
+
+function pickTemplate(rng, rarity) {
+  const pool = TEMPLATES.filter(t => t.rarity === rarity);
+  return pool[Math.floor(rng() * pool.length)];
+}
+
+function buildSvg(sections, colorMap, size) {
+  const order = ["body", "eyes", "accent"];
+  let rects = "";
+  for (const role of order) {
+    const s = sections.find(s => s.role === role);
+    if (!s) continue;
+    const color = colorMap[role] || "#fff";
+    for (const r of s.rects)
+      rects += `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="${color}"/>`;
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="${size}" height="${size}" shape-rendering="crispEdges">${rects}</svg>`;
+}
+
+function generateInvader(seed, rarity) {
+  const rng = makeRng(hashString(seed));
+  const tmpl = pickTemplate(rng, rarity);
+  const roles = [...new Set(tmpl.sections.map(s => s.role))];
+  const colorMap = {}, used = new Set();
+  for (const role of roles) {
+    const c = pickColor(rng, rarity, used);
+    colorMap[role] = c.hex;
+    used.add(c.hex);
+  }
+  return { tmpl, colorMap };
+}
+
+// Render procedural grid
+const rarities = ["common","uncommon","rare","epic","legendary"];
+const seeds = ["alpha_01","beta_77","gamma_x9"];
+const grid = document.getElementById("proc-grid");
+const rarityColors = { common:"#00FF41", uncommon:"#A8FF3E", rare:"#00FFFF", epic:"#FF00FF", legendary:"#FFD700" };
+
+for (const seed of seeds) {
+  for (const rarity of rarities) {
+    const { tmpl, colorMap } = generateInvader(seed, rarity);
+    const div = document.createElement("div");
+    div.className = "card";
+    div.innerHTML = `
+      <span style="color:${rarityColors[rarity]}">${rarity}</span>
+      <div class="scales">
+        ${buildSvg(tmpl.sections, colorMap, 24)}
+        ${buildSvg(tmpl.sections, colorMap, 96)}
+        ${buildSvg(tmpl.sections, colorMap, 192)}
+      </div>
+      <span>${seed} · ${tmpl.id}</span>
+    `;
+    grid.appendChild(div);
+  }
+}
+</script>
 </body>
 </html>

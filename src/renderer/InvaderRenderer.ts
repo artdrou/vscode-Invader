@@ -3,6 +3,7 @@ import * as fs from "fs";
 import * as path from "path";
 import { InvaderEntry, InvaderConfig, SpriteDefinition } from "../types";
 import { SpriteRegistry } from "../sprites/SpriteRegistry";
+import { generateInvader } from "../sprites/procedural/ProceduralGenerator";
 
 interface ActiveDecoration {
   decorationType: vscode.TextEditorDecorationType;
@@ -34,7 +35,9 @@ export class InvaderRenderer {
     const active: ActiveDecoration[] = [];
 
     for (const invader of invaders) {
-      const sprite = this.sprites.get(invader.spriteId);
+      const sprite: SpriteDefinition = invader.rarity
+        ? generateInvader(invader.id, invader.rarity)
+        : (this.sprites.get(invader.spriteId) ?? generateInvader(invader.id, "common"));
       if (!sprite) continue;
 
       const shouldHide =
@@ -86,7 +89,7 @@ export class InvaderRenderer {
     }
 
     const fileUri = this.getOrWriteSpriteFile(
-      `${sprite.id}_${invader.collected ? config.collectedAppearance : "normal"}`,
+      `${invader.id}_${invader.collected ? config.collectedAppearance : "normal"}`,
       svgContent
     );
     if (!fileUri) return null;

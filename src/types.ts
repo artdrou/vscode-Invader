@@ -3,8 +3,10 @@
 export interface InvaderEntry {
   /** Unique short ID, e.g. "inv_a3f" */
   id: string;
-  /** Key into the sprite catalogue */
+  /** Kept for store compatibility; procedural invaders use id as seed */
   spriteId: string;
+  /** Rarity tier — drives both template selection and color palette */
+  rarity: SpriteDefinition["rarity"];
   /** 0-based line number in the file */
   line: number;
   /** Character offset where the decoration starts (end of line content) */

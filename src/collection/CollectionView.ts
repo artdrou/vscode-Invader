@@ -2,6 +2,7 @@ import * as vscode from "vscode";
 import { StoreManager } from "../core/StoreManager";
 import { SpriteRegistry } from "../sprites/SpriteRegistry";
 import { InvaderEntry } from "../types";
+import { generateInvader } from "../sprites/procedural/ProceduralGenerator";
 
 export class CollectionView {
   private panel: vscode.WebviewPanel | null = null;
@@ -38,8 +39,6 @@ export class CollectionView {
   // ── HTML ──────────────────────────────────────────────────────────────────────
 
   private buildHtml(entries: InvaderEntry[]): string {
-    const totalInCatalogue = this.sprites.all().length;
-
     const cards = entries.length === 0
       ? `<p class="empty">No invaders collected yet.<br>They're out there, hiding in your code.</p>`
       : entries.map(e => this.buildCard(e)).join("");
@@ -92,21 +91,22 @@ export class CollectionView {
   .rarity.common    { background:#1a3a1a; color:#4CAF50; }
   .rarity.uncommon  { background:#1a2a3a; color:#64B5F6; }
   .rarity.rare      { background:#2a1a3a; color:#CE93D8; }
+  .rarity.epic      { background:#2a0a2a; color:#FF00FF; }
   .rarity.legendary { background:#3a2a00; color:#FFD700; }
   .empty { opacity: 0.5; font-size: 13px; line-height: 1.8; padding: 32px 0; }
 </style>
 </head>
 <body>
 <h1>🛸 Invader Collection</h1>
-<p class="subtitle">${entries.length} / ${totalInCatalogue} collected</p>
+<p class="subtitle">${entries.length} collected — every one is unique</p>
 <div class="grid">${cards}</div>
 </body>
 </html>`;
   }
 
   private buildCard(entry: InvaderEntry): string {
-    const sprite = this.sprites.get(entry.spriteId);
-    if (!sprite) return "";
+    const rarity = entry.rarity ?? "common";
+    const sprite = generateInvader(entry.id, rarity);
 
     const date = entry.collectedAt
       ? new Date(entry.collectedAt).toLocaleString()
@@ -121,7 +121,7 @@ export class CollectionView {
     ].filter(Boolean).join("<br>");
 
     return `<div class="card">
-  <span class="rarity ${sprite.rarity}">${sprite.rarity}</span>
+  <span class="rarity ${rarity}">${rarity}</span>
   <div class="sprite">${sprite.svg}</div>
   <div class="label">${sprite.label}</div>
   <div class="meta">${meta}</div>

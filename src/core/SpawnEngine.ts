@@ -64,10 +64,12 @@ export class SpawnEngine {
     const candidates = this.findCandidateLines(document, count);
 
     const invaders: InvaderEntry[] = candidates.map(({ line, col }) => {
-      const sprite = this.sprites.pickRandom();
+      const id = generateId();
+      const rarity = this.sprites.pickRarity();
       return {
-        id: generateId(),
-        spriteId: sprite.id,
+        id,
+        spriteId: id,
+        rarity,
         line,
         col,
         collected: false,

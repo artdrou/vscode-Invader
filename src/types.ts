@@ -38,7 +38,7 @@ export interface SpriteDefinition {
   /** Pixel dimensions used to compute gutter space */
   width: number;
   height: number;
-  rarity: "common" | "uncommon" | "rare" | "legendary";
+  rarity: "common" | "uncommon" | "rare" | "epic" | "legendary";
 }
 
 // ─── Config snapshot (read once per relevant operation) ───────────────────────

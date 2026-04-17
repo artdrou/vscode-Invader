@@ -1,0 +1,28 @@
+# Compiled output
+out/
+*.js.map
+
+# Dependencies
+node_modules/
+
+# Build artifacts
+*.vsix
+
+# Logs
+*.log
+npm-debug.log*
+
+# Runtime data
+.invaders.json
+
+# Editor
+.vscode-test/
+*.code-workspace
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+.env.local
